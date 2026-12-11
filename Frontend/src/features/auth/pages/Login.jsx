@@ -62,6 +62,7 @@ const Login = () => {
         <p>
           Don't have an account? <Link to={"/register"}>Register</Link>
         </p>
+        <Link className="pf-demo-entry" to="/demo">Try the sample without signing in</Link>
       </div>
     </main>
   );
