@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { getSamplePlan, scenarios } from "./scenarios.mjs";
 import "./demo.css";
 
-export default function Demo() {
+export default function Demo({ standalone = false }) {
   const [scenarioId, setScenarioId] = useState(scenarios[0].id);
   const scenario = scenarios.find((sample) => sample.id === scenarioId);
   const plan = getSamplePlan(scenarioId);
@@ -14,7 +14,7 @@ export default function Demo() {
         <p className="pf-demo__eyebrow">PrepForge / Interactive sample</p>
         <h1>From job description to interview plan</h1>
         <p>Try a fictional profile. This sample runs in your browser with no account, uploads, database, or AI requests.</p>
-        <Link to="/login">Sign in for the full app</Link>
+        {!standalone && <Link to="/login">Sign in for the full app</Link>}
       </header>
 
       <label className="pf-demo__picker">
