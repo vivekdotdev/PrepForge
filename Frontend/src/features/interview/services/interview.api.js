@@ -16,7 +16,7 @@ export const generateInterviewReport = async ({
   const formData = new FormData();
   formData.append("jobDescription", jobDescription);
   formData.append("selfDescription", selfDescription);
-  formData.append("resume", resumeFile);
+  if (resumeFile) formData.append("resume", resumeFile);
 
   const response = await api.post("/api/interview/", formData, {
     headers: {
@@ -31,7 +31,7 @@ export const generateInterviewReport = async ({
  * @description Service to get interview report by interviewId.
  */
 export const getInterviewReportById = async (interviewId) => {
-  const response = await api.get(`/api/interview/${interviewId}`);
+  const response = await api.get(`/api/interview/report/${interviewId}`);
 
   return response.data;
 };

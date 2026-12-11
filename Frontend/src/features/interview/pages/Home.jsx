@@ -1,25 +1,35 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import "../style/home.scss";
 import { useInterview } from "../hooks/useInterview.js";
 import { useNavigate } from "react-router";
 
 const Home = () => {
-  const { loading, generateReport, reports } = useInterview();
+  const { loading, error, generateReport, reports } = useInterview();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
+  const [formError, setFormError] = useState("");
+  const [resumeName, setResumeName] = useState("");
   const resumeInputRef = useRef();
 
   const navigate = useNavigate();
 
   const handleGenerateReport = async () => {
     const resumeFile = resumeInputRef.current.files[0];
+    if (!jobDescription.trim() || (!selfDescription.trim() && !resumeFile)) {
+      setFormError("Enter a job description and add a PDF résumé or a short profile.");
+      return;
+    }
+    if (resumeFile && (!/\.pdf$/i.test(resumeFile.name) || resumeFile.size > 3 * 1024 * 1024)) {
+      setFormError("Choose a PDF résumé no larger than 3 MB.");
+      return;
+    }
+    setFormError("");
     const data = await generateReport({
       jobDescription,
       selfDescription,
       resumeFile,
     });
-    console.log("API RESPONSE:", data);
-    navigate(`/interview/${data._id}`);
+    if (data?._id) navigate(`/interview/${data._id}`);
   };
 
   if (loading) {
@@ -44,6 +54,7 @@ const Home = () => {
       </header>
 
       {/* Main Card */}
+      {(formError || error) && <p className="home-form-error" role="alert">{formError || error}</p>}
       <div className="interview-card">
         <div className="interview-card__body">
           {/* Left Panel - Job Description */}
@@ -72,11 +83,13 @@ const Home = () => {
               onChange={(e) => {
                 setJobDescription(e.target.value);
               }}
+              value={jobDescription}
+              aria-label="Target job description"
               className="panel__textarea"
               placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
               maxLength={5000}
             />
-            <div className="char-counter">0 / 5000 chars</div>
+            <div className="char-counter">{jobDescription.length} / 5000 chars</div>
           </div>
 
           {/* Vertical Divider */}
@@ -113,7 +126,6 @@ const Home = () => {
               <label
                 className="dropzone"
                 htmlFor="resume"
-                onClick={() => resumeInputRef.current.click()}
               >
                 <span className="dropzone__icon">
                   <svg
@@ -133,19 +145,18 @@ const Home = () => {
                   </svg>
                 </span>
                 <p className="dropzone__title">
-                  Click to upload or drag &amp; drop
+                  {resumeName || "Choose a résumé PDF"}
                 </p>
-                <p className="dropzone__subtitle">PDF or DOCX (Max 3MB)</p>
+                <p className="dropzone__subtitle">PDF (maximum 3 MB)</p>
                 <input
                   ref={resumeInputRef}
                   style={{ display: "none" }}
                   type="file"
                   id="resume"
                   name="resume"
-                  accept=".pdf,.docx"
+                  accept=".pdf,application/pdf"
                   onChange={(e) => {
-                    const file = e.target.files[0];
-                    console.log("Selected file:", file);
+                    setResumeName(e.target.files[0]?.name ?? "");
                   }}
                 />
               </label>

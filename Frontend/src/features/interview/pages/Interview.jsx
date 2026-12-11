@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import "../style/interview.scss";
 import { useInterview } from "../hooks/useInterview.js";
-import { useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
 const NAV_ITEMS = [
   {
@@ -130,14 +130,12 @@ const RoadMapDay = ({ day }) => (
 // ── Main Component ────────────────────────────────────────────────────────────
 const Interview = () => {
   const [activeNav, setActiveNav] = useState("technical");
-  const { report, getReportById, loading, getResumePdf } = useInterview();
+  const { report, error, loading, getResumePdf } = useInterview();
   const { interviewId } = useParams();
 
-  useEffect(() => {
-    if (interviewId) {
-      getReportById(interviewId);
-    }
-  }, [interviewId]);
+  if (error && !report) {
+    return <main className="loading-screen"><p role="alert">{error}</p><Link to="/">Return to plans</Link></main>;
+  }
 
   if (loading || !report) {
     return (
@@ -195,6 +193,7 @@ const Interview = () => {
 
         {/* ── Center Content ── */}
         <main className="interview-content">
+          {error && <p role="alert">{error}</p>}
           {activeNav === "technical" && (
             <section>
               <div className="content-header">
@@ -255,7 +254,7 @@ const Interview = () => {
               <span className="match-score__value">{report.matchScore}</span>
               <span className="match-score__pct">%</span>
             </div>
-            <p className="match-score__sub">Strong match for this role</p>
+            <p className="match-score__sub">Estimate based on the information provided</p>
           </div>
 
           <div className="sidebar-divider" />

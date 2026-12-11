@@ -384,3 +384,12 @@ $font-stack:
     }
   }
 }
+
+.home-form-error {
+  max-width: 68rem;
+  margin: 0 auto 1rem;
+  padding: .7rem 1rem;
+  border: 1px solid #e8928d;
+  border-radius: .55rem;
+  color: #ffd5d3;
+}

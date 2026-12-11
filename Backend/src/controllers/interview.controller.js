@@ -8,18 +8,43 @@ const {generateInterviewReport, generateResumePdf} = require("../services/ai.ser
 
 async function generateInterviewReportContoller(req, res) {
 
-  const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
-  const { selfDescription, jobDescription } = req.body;
+  const jobDescription = typeof req.body?.jobDescription === "string" ? req.body.jobDescription.trim() : "";
+  const selfDescription = typeof req.body?.selfDescription === "string" ? req.body.selfDescription.trim() : "";
+
+  if (!jobDescription || jobDescription.length > 5000 || selfDescription.length > 5000) {
+    return res.status(400).json({ message: "Provide a job description (up to 5,000 characters) and keep the profile under 5,000 characters." });
+  }
+  if (!req.file && !selfDescription) {
+    return res.status(400).json({ message: "Add a PDF résumé or a short profile." });
+  }
+
+  let resume = "";
+  if (req.file) {
+    if (req.file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+      return res.status(400).json({ message: "Upload a valid PDF résumé." });
+    }
+    const parser = new pdfParse.PDFParse({ data: Uint8Array.from(req.file.buffer) });
+    try {
+      resume = (await parser.getText()).text.trim();
+    } catch {
+      return res.status(400).json({ message: "This PDF could not be read. Try a text-based PDF or use the profile field." });
+    } finally {
+      await parser.destroy();
+    }
+    if (!resume && !selfDescription) {
+      return res.status(400).json({ message: "No text was found in the PDF. Add a short profile or upload a text-based PDF." });
+    }
+  }
 
   const interviewReportByAi = await generateInterviewReport({
-    resume: resumeContent.text,
+    resume,
     selfDescription,
     jobDescription,
   });
   
   const InterviewReport = await reportModel.create({
       user: req.user.id,
-      resume: resumeContent.text,
+      resume,
       selfDescription,
       jobDescription,
       ...interviewReportByAi,
@@ -75,7 +100,7 @@ async function getAllInterviewReportsController(req, res) {
 async function generateResumePdfController(req, res) {
   const {interviewReportId} = req.params;
 
-  const interviewReport = await reportModel.findById(interviewReportId);
+  const interviewReport = await reportModel.findOne({ _id: interviewReportId, user: req.user.id });
 
   if(!interviewReport) {
     return res.status(404).json({
@@ -92,7 +117,7 @@ async function generateResumePdfController(req, res) {
     "Content-Disposition": `attachment; filename=resume_${interviewReportId}.pdf`
   })
 
-  res.send(pdfBuffer);
+  res.send(Buffer.from(pdfBuffer));
 }
 
 module.exports = {

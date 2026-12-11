@@ -1,5 +1,5 @@
 import { useContext, useEffect } from "react";
-import { AuthContext } from "../auth.context.jsx";
+import { AuthContext } from "../auth-context.js";
 import { login, register, logout, getMe } from "../services/auth.api.js";
 
 export const useAuth = () => {
@@ -72,7 +72,7 @@ export const useAuth = () => {
     };
       getAndSetUser();
 
-  }, []);
+  }, [setLoading, setUser]);
 
   return {
     user,

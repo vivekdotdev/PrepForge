@@ -1,4 +1,3 @@
-import React from "react";
 import { useAuth } from "../hooks/useAuth.js";
 import { Navigate } from "react-router";
 
@@ -9,8 +8,7 @@ const Protected = ({ children }) => {
   if (loading) return <h1>Loading...</h1>;
 
   if (!user) {
-    return <Navigate to="/login" />;
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   return children;
